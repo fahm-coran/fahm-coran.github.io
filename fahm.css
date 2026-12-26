@@ -186,3 +186,5 @@ body{accent-color:var(--p)}.esp{margin:28px 0 10px}.cen{display:flex;justify-con
 #vo1 svg{width:26px;height:26px;flex:none}
 #corps .sm{margin-top:18px;padding-top:14px;border-top:1px solid var(--l);text-align:center}.sm mark{font-weight:700}#pied p.sm{margin:0 0 10px}#pied{max-height:62dvh;overflow:auto}
 .spr{position:relative;aspect-ratio:720/1123;overflow:hidden}
+
+.vt{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:6px 0 14px}.vt+.vt{border-top:1px solid var(--l);padding-top:18px}.vt:last-child{padding-bottom:4px}#corps .vf>div+div{margin-top:18px}.vf b{color:inherit}
