@@ -184,3 +184,5 @@ body{accent-color:var(--p)}.esp{margin:28px 0 10px}.cen{display:flex;justify-con
 #lec{flex-wrap:wrap}#lec .vit{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0 2px}#lec .vit span{font-size:15px;margin-right:4px}#lec .vit button{min-width:62px;min-height:44px;border-radius:12px;font-size:17px;font-weight:700;color:var(--ht);box-shadow:inset 0 0 0 1.5px #ffffff40}#lec .vit button[aria-pressed=true]{background:var(--o);color:#2b170c;box-shadow:none}
 .lecture #mc{flex:1 1 0;overflow:auto;align-items:flex-start}.lecture #ms{flex:0 0 112px;visibility:hidden;overflow:hidden}
 #vo1 svg{width:26px;height:26px;flex:none}
+#corps .sm{margin-top:18px;padding-top:14px;border-top:1px solid var(--l);text-align:center}.sm mark{font-weight:700}#pied p.sm{margin:0 0 10px}#pied{max-height:62dvh;overflow:auto}
+.spr{position:relative;aspect-ratio:720/1123;overflow:hidden}
