@@ -236,7 +236,7 @@ ${C.modules.map(m => { const e = lecs(m.id).flatMap(l => l.el).filter(i => tous.
   }
 };
 /* À augmenter de 1 à chaque mise en ligne : l’élève s’en sert pour savoir s’il a la dernière version */
-const VERSION = 20;
+const VERSION = 21;
 const SOU = window.SOURATES;
 function dessiner() {
   $('#vue').innerHTML = `<div class="page en">${E[ecran]()}</div>`;
