@@ -197,3 +197,6 @@ body{accent-color:var(--p)}.esp{margin:28px 0 10px}.cen{display:flex;justify-con
 #gm g{fill:color-mix(in srgb,var(--e) 42%,var(--c))}#gm g.lu{fill:var(--e)}#gm g.ici{fill:var(--sv);stroke:var(--sv);stroke-width:26}#gm span{direction:ltr;font-size:17px;line-height:24px;margin:0;white-space:nowrap}#gm i{font-style:normal;color:var(--g)}#gm i.lu{color:var(--e)}#gm i.ici{color:var(--sv);font-weight:700}
 .lecture.grand .page{padding-bottom:calc(302px + env(safe-area-inset-bottom))}.lecture.grand #ms{flex-basis:242px}@media(prefers-reduced-motion:reduce){#gm .gr{transition:none}}
 #dic .ph{color:var(--a)}
+
+.b.att{position:relative;overflow:hidden;isolation:isolate;background:color-mix(in srgb,var(--p) 62%,var(--c));cursor:default;transition:none}.b.att:active{opacity:1}.b.att::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--p);transform-origin:left;animation:rempl var(--d) linear both}@keyframes rempl{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.b.att::before{display:none}}

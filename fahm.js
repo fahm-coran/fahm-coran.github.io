@@ -284,7 +284,7 @@ ${C.modules.map(m => { const e = lecs(m.id).flatMap(l => l.el).filter(i => tous.
   }
 };
 /* À augmenter de 1 à chaque mise en ligne : l’élève s’en sert pour savoir s’il a la dernière version */
-const VERSION = '2.8';
+const VERSION = '2.9';
 const SOU = window.SOURATES;
 function dessiner() {
   $('#vue').innerHTML = `<div class="page en">${E[ecran]()}</div>`;
@@ -565,6 +565,8 @@ let J;
 function jouer(file, o = {}) { J = { f: file, i: 0, res: {}, err: [], refaits: 0, ...o }; $('#jeu').hidden = false; document.body.style.overflow = 'hidden'; $('#jeu').innerHTML = `<header><button class="x" data-go="quitter" aria-label="Quitter">${ic('x')}</button><div class="pr"><i style="width:0"></i></div></header><div id="corps"></div><div id="pied"></div>`; pas(); }
 /* Après la réponse : le sens du mot s’il n’a pas déjà été donné, l’écoute et la page du Coran */
 const apres = (q, dit) => { if (J.test) return ''; const c = q.c || q.son || q.auto, B = [q.son && bSon(q.son), c && !q.vu && bCoran(`data-page="${c}"`)].filter(Boolean); return (c && !q.vu && !String(dit).includes('<mark>') ? `<p class="s sm">${sensMot(c)}</p>` : '') + (B.length ? `<div class="act" style="margin:0 0 12px">${B.join('')}</div>` : ''); };
+/* Le temps de lire la correction : « Continuer » se remplit, puis répond. 3 s si c’est juste, 5 s sinon ; aucune attente quand il n’y a rien à lire. */
+function patience(b, ms, f) { if (!ms) { b.onclick = f; return; } b.classList.add('att'); b.style.setProperty('--d', ms + 'ms'); b.setAttribute('aria-disabled', 'true'); setTimeout(() => { b.classList.remove('att'); b.removeAttribute('aria-disabled'); b.onclick = f; }, ms); }
 function pas() {
   if (J.i >= J.f.length) return bilan(); const q = J.f[J.i](), c = $('#corps'), p = $('#pied'); $('#jeu .pr i').style.width = J.i / J.f.length * 100 + '%'; p.className = ''; c.scrollTop = 0; const suiv = () => { au.pause(); if (R?.seul) arretV(); J.i++; pas(); };
   if (typeof q === 'string') { c.innerHTML = `<div class="en">${q}</div>`; p.innerHTML = '<div><button class="b" id="ct">Continuer</button></div>'; $('#ct').onclick = suiv; return; }
@@ -576,7 +578,7 @@ function pas() {
     if (q.f === 'l' && !det && LT.includes(choisi) && !ok) M.confondre(q.id.slice(2), choisi); if (q.f === 'l' && !det && ok) LT.forEach(x => x !== q.id.slice(2) && M.distinguer(q.id.slice(2), x));
     if (J.exam) { J.exam.i = J.i + 1; J.exam.bon = (J.exam.bon || 0) + (ok ? 1 : 0); J.exam.res = J.res; M.sauver(); }
     if (!ok) { J.err.push({ id: [].concat(q.id), dit }); if (!J.test && !J.exam && J.refaits < 6) { J.refaits++; J.f.splice(Math.min(J.f.length, J.i + 4), 0, src); } }
-    p.className = ok || q.neutre ? 'ok' : 'ko'; p.innerHTML = `<div class="en"><p role="status"><span class="si">${ic(ok ? 'ok' : q.neutre ? 'rev' : 'x')}</span><b>${q.neutre ? (ok ? 'Lu et écouté.' : 'À revoir.') : ok ? 'Juste.' : 'Pas tout à fait.'}</b> ${J.test && ok ? '' : dit}</p>${apres(q, dit)}<button class="b" id="ct">Continuer</button></div>`; $('#ct').onclick = suiv; const f = $('#ct'); f.focus({ preventScroll: true });
+    p.className = ok || q.neutre ? 'ok' : 'ko'; p.innerHTML = `<div class="en"><p role="status"><span class="si">${ic(ok ? 'ok' : q.neutre ? 'rev' : 'x')}</span><b>${q.neutre ? (ok ? 'Lu et écouté.' : 'À revoir.') : ok ? 'Juste.' : 'Pas tout à fait.'}</b> ${J.test && ok ? '' : dit}</p>${apres(q, dit)}<button class="b" id="ct">Continuer</button></div>`; const f = $('#ct'); patience(f, J.test && ok ? 0 : ok || q.neutre ? 3000 : 5000, suiv); f.focus({ preventScroll: true });
   });
 }
 function bilan() {
