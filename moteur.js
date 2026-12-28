@@ -18,6 +18,10 @@
   /* Découpage en une leçon par lettre : ce qui était acquis reste acquis. */
   function reprendre() { C.lecons.forEach(l => { if (S.le[l.id]?.fait || !l.el.every(i => vaut(i, 'acquis'))) return; if (!l.comp || (l.id === 'let-f1' && S.le['let-1'])) (S.le[l.id] = S.le[l.id] || {}).fait = 1; }); }
   const statut = id => { const e = S.el[id]; if (!e) return 'nouveau'; if (!e.j.length) return 'encours'; if (!e.last) return 'oublie'; return e.j.length >= R.joursPourMaitrise ? 'maitrise' : 'acquis'; };
+  /* Une lettre maîtrisée se refroidit si elle n’est pas revue pendant 7 jours : « à confirmer ». Elle reste acquise, rien ne se reverrouille. */
+  const derniere = id => (S.el[id]?.j || []).filter(x => /^\d{4}-/.test(x)).sort().pop() || '', tiede = id => id[0] === 'l' && statut(id) === 'maitrise' && derniere(id) <= jour(-R.joursTiede);
+  /* Petit examen : les lettres refroidies, et celles vues un seul jour, dès le lendemain */
+  const aConfirmer = () => Object.keys(S.el).filter(i => i[0] === 'l' && existe(i) && (tiede(i) || statut(i) === 'acquis' && derniere(i) < jour()));
   const vaut = (id, niv) => { const s = statut(id); return niv === 'maitrise' ? s === 'maitrise' : s === 'maitrise' || s === 'acquis'; };
   const lecon = id => C.lecons.find(l => l.id === id);
   /* Ce qui manque pour ouvrir une leçon. Une leçon déjà ouverte ne se referme jamais. */
@@ -59,6 +63,6 @@
     L.filter(l => l.module === 'grammaire').forEach(l => l.el.filter(i => i[0] === 'r').forEach(i => C.regles[i.slice(2)].paires.flat().forEach(c => { const m = Object.keys(C.mots).find(k => C.mots[k].ex.includes(c)); if (!m || !l.pre.some(p => p.el.includes('m:' + m))) err.push(l.id + ' : mot non exigé ' + c); })));
     return err;
   }
-  const M = { get S() { return S; }, set S(x) { S = x; }, C, R, jour, charger, sauver, statut, vaut, lecon, manque, ouverte, porte, aRappeler, ouvrir, faite, finir, reprendre, part, noter, confondre, distinguer, confusions, dues, existe, serie, controler, vide, CLE, ANC };
+  const M = { get S() { return S; }, set S(x) { S = x; }, C, R, jour, charger, sauver, statut, tiede, aConfirmer, vaut, lecon, manque, ouverte, porte, aRappeler, ouvrir, faite, finir, reprendre, part, noter, confondre, distinguer, confusions, dues, existe, serie, controler, vide, CLE, ANC };
   g.M = M; if (typeof module !== 'undefined') module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

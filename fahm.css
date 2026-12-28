@@ -210,3 +210,8 @@ body{accent-color:var(--p)}.esp{margin:28px 0 10px}.cen{display:flex;justify-con
 .ess{text-align:center;min-height:24px;margin:10px 0 2px}.cases .don{color:var(--no,var(--p));box-shadow:inset 0 0 0 2px currentColor}
 .cases span{overflow:visible;padding:0 2px}.cases .ar{line-height:1;margin:0;height:32px;transform:translateY(-9px);display:grid;place-items:center;padding:0;background:none;box-shadow:none}.cases small{line-height:1.2;font-size:14px}.cases .ar:not(:first-child){display:none}
 @media(max-height:700px){#pied .en .m{max-height:64px;width:auto}#pied.ok,#pied.ko{max-height:none}}
+
+/* Nouveautés, formes spéciales, petit examen */
+.nvo{position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:2;padding:2px 9px;border-radius:99px;background:var(--p);color:var(--pt);font-weight:700;font-size:13px;line-height:1.4;font-style:normal;white-space:nowrap}.lt,.cat,.ca{position:relative}.ca .nvo,.cat .nvo{left:auto;right:12px;transform:none}
+.spl>div{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--l)}.spl p{flex:1;margin:0;font-size:16px;line-height:1.45}.spl b{display:block;font-size:18px}.spm{flex:none;width:112px;min-height:84px;padding:10px 6px 8px;border-radius:12px;background:var(--c);box-shadow:inset 0 0 0 1px var(--l);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;color:inherit}.spm small{display:flex;align-items:center;gap:5px;color:var(--p);font-size:14px}.spm small svg{width:14px;height:14px}.spm .m{max-height:64px;width:auto}
+.cnf{margin-bottom:8px}.cnl{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;margin:0 0 14px}.cnl .ar{font-size:27px;line-height:1.5}
