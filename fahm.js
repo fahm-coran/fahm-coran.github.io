@@ -314,7 +314,7 @@ ${C.modules.map(m => { const e = lecs(m.id).flatMap(l => l.el).filter(i => tous.
   }
 };
 /* À augmenter de 1 à chaque mise en ligne : l’élève s’en sert pour savoir s’il a la dernière version */
-const VERSION = '3.1';
+const VERSION = '3.2';
 const SOU = window.SOURATES;
 function dessiner() {
   $('#vue').innerHTML = `<div class="page en">${E[ecran]()}</div>`;
@@ -597,7 +597,7 @@ const PLAN = {
 let J;
 function jouer(file, o = {}) { J = { f: file, i: 0, res: {}, err: [], refaits: 0, ...o }; $('#jeu').hidden = false; document.body.style.overflow = 'hidden'; $('#jeu').innerHTML = `<header><button class="x" data-go="quitter" aria-label="Quitter">${ic('x')}</button><div class="pr"><i style="width:0"></i></div></header><div id="corps"></div><div id="pied"></div>`; pas(); }
 /* Après la réponse : le sens du mot s’il n’a pas déjà été donné, l’écoute et la page du Coran */
-const apres = (q, dit) => { if (J.test) return ''; const c = q.c || q.son || q.auto, B = [q.son && bSon(q.son), c && !q.vu && bCoran(`data-page="${c}"`)].filter(Boolean); return (c && !q.vu && !String(dit).includes('<mark>') ? `<p class="s sm">${sensMot(c)}</p>` : '') + (B.length ? `<div class="act" style="margin:0 0 12px">${B.join('')}</div>` : ''); };
+const apres = (q, dit) => { if (J.test) return ''; const c = q.c || q.son || q.auto, s = [q.son, c].find(x => x && window.SONS[C.decoupes[x]?.a]), B = [s && `<button class="ec" data-son="${s}">${ic('play')}Écouter</button>`, c && !q.vu && bCoran(`data-page="${c}"`)].filter(Boolean); return (c && !q.vu && !String(dit).includes('<mark>') ? `<p class="s sm">${sensMot(c)}</p>` : '') + (B.length ? `<div class="act" style="margin:0 0 12px">${B.join('')}</div>` : ''); };
 /* « Continuer » attend seulement quand il y a un mot et sa traduction à lire : 5 s après une erreur, 3 s après une bonne réponse. Jamais sur les lettres et les signes, sauf un mot épelé qui vient d’être corrigé (q.lis). */
 const attente = (q, ok, dit) => { if (J.test || q.neutre || !(String(dit).includes('<mark>') || apres(q, dit).includes('class="s sm"'))) return 0; if (/[ls]/.test([].concat(q.id)[0][0])) return q.lis && !ok ? 5000 : 0; return ok ? 3000 : 5000; };
 function patience(b, ms, f) { if (!ms) { b.onclick = f; return; } b.classList.add('att'); b.style.setProperty('--d', ms + 'ms'); b.setAttribute('aria-disabled', 'true'); setTimeout(() => { b.classList.remove('att'); b.removeAttribute('aria-disabled'); b.onclick = f; }, ms); }
