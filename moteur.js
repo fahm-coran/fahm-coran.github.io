@@ -14,7 +14,16 @@
     for (const m in C.mots) if (srs['w' + C.mots[m].anc]?.b > 0) met('m:' + m);
     S.conv = n; return n;
   }
-  function charger() { const s = lire(CLE); if (s && s.v === 2) S = { ...vide(), ...s }; else { S = vide(); const a = lire(ANC); if (a) convertir(a); sauver(); } reprendre(); }
+  function charger() { const s = lire(CLE); if (s && s.v === 2) S = { ...vide(), ...s }; else { S = vide(); const a = lire(ANC); if (a) convertir(a); sauver(); } nettoyer(); reprendre(); }
+  /* Une fois : retire les éléments entrés sans avoir été enseignés (erreur des versions avant 3.5). Une lettre est retirée si une lettre d’avant n’a jamais été vue. Test réussi et ancienne progression : gardés. Copie dans S.retire. */
+  function nettoyer() {
+    if (S.net) return; S.net = 1; const sur = i => S.el[i].j.some(x => x === 'test' || x === 'ancien'), ote = {}; let trou = 0;
+    const retirer = (l, i) => { ote[i] = S.el[i]; delete S.el[i]; if (S.le[l.id]) { ote[l.id] = S.le[l.id]; delete S.le[l.id]; } };
+    C.ordre.map(lecon).forEach(l => { if (!l || l.exam || l.comp) return;
+      if (l.lettre) { const i = l.el[0]; if (!S.el[i]) trou = 1; else if (trou && !sur(i)) { retirer(l, i); if (S.vl) delete S.vl[l.lettre]; } }
+      else l.el.forEach(i => { if (S.el[i] && !sur(i) && !S.le[l.id]?.ouv && manque(l).length) retirer(l, i); }); });
+    if (Object.keys(ote).length) S.retire = ote; sauver();
+  }
   /* Découpage en une leçon par lettre : ce qui était acquis reste acquis. */
   function reprendre() { C.lecons.forEach(l => { if (S.le[l.id]?.fait || !l.el.every(i => vaut(i, 'acquis'))) return; if (!l.comp || (l.id === 'let-f1' && S.le['let-1'])) (S.le[l.id] = S.le[l.id] || {}).fait = 1; }); }
   const statut = id => { const e = S.el[id]; if (!e) return 'nouveau'; if (!e.j.length) return 'encours'; if (!e.last) return 'oublie'; return e.j.length >= R.joursPourMaitrise ? 'maitrise' : 'acquis'; };
@@ -35,10 +44,13 @@
   const finir = l => { (S.le[l.id] = S.le[l.id] || {}).fait = 1; sauver(); };
   const part = els => els.reduce((n, i) => n + ({ maitrise: 1, acquis: .6, oublie: .3, encours: .15 }[statut(i)] || 0), 0) / els.length;
   /* res : { id: {ok, n} } ; test : vrai pour un test de niveau */
-  function noter(res, test) {
+  function noter(res, test, appris = []) {
     const t = jour(), bilan = {};
     for (const id in res) {
-      const r = res[id], bon = r.ok / r.n >= R.seuil, e = S.el[id] = S.el[id] || { j: [], p: 0, due: t, last: 0 };
+      const r = res[id], bon = r.ok / r.n >= R.seuil;
+      /* Un élément n’entre dans la progression que par sa leçon, ou par un test réussi. Le croiser ailleurs ne compte pas. */
+      if (!S.el[id] && !appris.includes(id) && !(test && bon)) { if (test) bilan[id] = false; continue; }
+      const e = S.el[id] = S.el[id] || { j: [], p: 0, due: t, last: 0 };
       if (bon) {
         const aJour = e.due <= t; if (test) { if (!e.j.includes('test')) e.j.push('test'); while (e.j.length < R.joursPourMaitrise) e.j.push(t); }
         else if (!e.j.includes(t)) e.j.push(t);
@@ -51,7 +63,7 @@
   }
   const confondre = (a, b) => { const k = [a, b].sort().join('|'); S.conf[k] = (S.conf[k] || 0) + 1; sauver(); };
   const distinguer = (a, b) => { const k = [a, b].sort().join('|'); if (S.conf[k]) { S.conf[k] -= .5; if (S.conf[k] <= 0) delete S.conf[k]; sauver(); } };
-  const confusions = () => Object.entries(S.conf).sort((a, b) => b[1] - a[1]).map(e => e[0].split('|'));
+  const confusions = () => Object.entries(S.conf).sort((a, b) => b[1] - a[1]).map(e => e[0].split('|')).filter(p => p.every(k => S.el['l:' + k]));
   const dues = () => Object.keys(S.el).filter(i => existe(i) && S.el[i].due <= jour()).sort((a, b) => S.el[a].last - S.el[b].last || (S.el[a].due < S.el[b].due ? -1 : 1));
   const existe = i => { const [t, k] = [i[0], i.slice(2)]; return !!({ l: C.lettres, s: C.signes, m: C.mots, r: C.regles, n: C.notions }[t] || {})[k]; };
   function serie() { let n = 0, i = S.jours[jour()] ? 0 : -1; while (S.jours[jour(i)]) { n++; i--; } return n; }
